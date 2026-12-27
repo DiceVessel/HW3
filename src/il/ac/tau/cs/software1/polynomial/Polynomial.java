@@ -61,7 +61,18 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public void setCoefficient(int n, double c) {
-		// TODO (Question 2): implement
+		if (n >= this.coefficients.length) {
+			double[] newCoefficients = new double[n+1];
+			for (int i = 0; i<newCoefficients.length;i++) {
+				if (i<this.coefficients.length) {newCoefficients[i] = this.coefficients[i];}
+				else if (i == n) {newCoefficients[i] = c;}
+				else {newCoefficients[i] = 0;}
+			}
+			this.coefficients = newCoefficients;
+		} else {
+			this.coefficients[n] = c;
+		} 
+		
 	}
 
 	/*
@@ -70,8 +81,12 @@ public class Polynomial {
 	 * @post: this polynomial and the given polynomial are not changed
 	 */
 	public Polynomial adds(Polynomial polynomial) {
-		// TODO (Question 3): implement
-		return null;
+		int maxDeg = Math.max(this.getDegree(),polynomial.getDegree());
+		Polynomial newPol = new Polynomial(new double[maxDeg+1]);
+		for (int i = 0; i<=maxDeg;i++) {
+			newPol.setCoefficient(i, polynomial.getCoefficient(i) + this.getCoefficient(i));
+		}
+		return newPol;
 	}
 
 	/*
@@ -79,18 +94,38 @@ public class Polynomial {
 	 *
 	 * @post: this polynomial is not changed
 	 */
+
+	/* public Polynomial Copy() {
+		Polynomial newPoly = Polynomial(new double[this.coefficients]);
+		for (int i =0;i<this.coefficients.length; i++) {
+			newPoly.setCoefficient(i,this.getCoefficient(i));
+		}
+		return newPoly;
+	} */
 	public Polynomial multiply(double a) {
-		// TODO (Question 3): implement
-		return null;
+		Polynomial Copy = new Polynomial(this.coefficients);
+		for (int i = 0; i<this.coefficients.length; i++) {
+			Copy.setCoefficient(i, this.coefficients[i]*a);
+		}
+		return Copy;
 	}
 
 	/*
 	 * Returns the value of this polynomial for the given x.
 	 */
 	public double computePolynomial(double x) {
-		// TODO (Question 4): implement
-		return 0.0;
+		double sum = 0.0;
+		for (int i =0; i<this.coefficients.length;i++) {
+			sum += coefficients[i]* Math.pow(x,i);
+		}
+		return sum;
 	}
+
+	/*private static double power(double x, int n) {
+		if (n == 0) {return 1;}
+		if (n < 0) {return -1;}
+		return x *power(x, n-1);
+	}*/
 
 	/*
 	 * Returns the first derivative of this polynomial, as a new polynomial.
@@ -100,8 +135,12 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial getFirstDerivation() {
-		// TODO (Question 5): implement
-		return null;
+		Polynomial derivation = new Polynomial(this.coefficients);
+		for (int i = 1; i<this.coefficients.length;i++) {
+			derivation.setCoefficient(i-1, this.coefficients[i]*(i)) ;
+		}
+		derivation.setCoefficient(this.coefficients.length-1, 0);
+		return derivation;
 	}
 
 	/*
@@ -110,7 +149,9 @@ public class Polynomial {
 	 * is 0, and the value of the second derivative at x is not 0.
 	 */
 	public boolean isExtrema(double x) {
-		// TODO (Question 6): implement
+		Polynomial firstDev = this.getFirstDerivation();
+		Polynomial secondDev = firstDev.getFirstDerivation();
+		if (firstDev.computePolynomial(x) == 0 && secondDev.computePolynomial(x) != 0) {return true;}
 		return false;
 	}
 }
